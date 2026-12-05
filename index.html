@@ -826,41 +826,32 @@
     }
 
     /* =====================================================================
-       МИНИМАЛ ЦАЙВАР ЗАГВАР — хөдөлгөөн, blur, градиентыг багасгаж гацалтыг бууруулсан
+       ЦАЙВАР ЗАГВАР — blur, хүнд хөдөлгөөнийг хасч гацалтыг бууруулсан
        ===================================================================== */
-    *, *::before, *::after { animation: none !important; }
-    /* Хөдөлгөөнөөр гарч ирдэг байсан элементүүдийг шууд харагдуулах */
-    .login-fade-up, .login-fade-up-delay, .student-card-enter, .dk-enter > *, .dk-panel-enter { opacity: 1 !important; transform: none !important; }
-    .confetti-particle { animation: confetti-burst 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+    /* Зөвхөн хүнд (их зурдаг) хөдөлгөөнүүдийг унтраана. Атомын эргэлт, лого, товчны гялбаа,
+       орж ирэх хөдөлгөөн, хөвөгч томьёо зэрэг хөнгөн хөдөлгөөнүүд хэвээр. */
+    .login-blob, .progress-bar-animated, .student-hero-card, .ny-light-dot, .dk-aurora span { animation: none !important; }
     @media screen {
       html { background: #f6f7f9; }
       body { background: #f6f7f9 !important; }
       [class*="backdrop-blur"], .login-glass-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
       .login-glass-card { background: #fff !important; box-shadow: 0 1px 2px rgb(15 23 42 / .04) !important; }
-      .login-blob, .logo-sparkle-dot { display: none !important; }
+      .login-blob { display: none !important; }
       .login-grid-pattern { background-image: none !important; }
       .shadow-2xl { box-shadow: 0 12px 32px -12px rgb(15 23 42 / .18) !important; }
       .shadow-lg, .shadow-xl { box-shadow: 0 4px 14px -6px rgb(15 23 42 / .15) !important; }
 
-      /* Хөдөлгөөнт хүрээг энгийн хүрээ болгох */
-      .animated-orbit-border { border: 1.5px solid #0284c7 !important; background: #f0f9ff !important; box-shadow: none !important; }
-      .animated-orbit-border-dark { border: 1px solid #0369a1 !important; background: #0369a1 !important; box-shadow: none !important; }
-      .logo-shiny-wrapper { border: 1px solid #e2e8f0; background: #fff; }
-      .logo-shiny-wrapper::after, .eec-animated-btn::before, .btn-shimmer::after, .rank-badge-pill::after { display: none !important; }
-      .eec-animated-btn { border: 1px solid #cbd5e1; background: #fff; box-shadow: none; color: #0f172a; }
-      .eec-animated-btn:hover { background: #f1f5f9; box-shadow: none; filter: none; }
       .student-level-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px -10px rgb(15 23 42 / .25); }
 
       /* Градиент товчнуудыг нэг өнгөтэй болгох */
-      [class*="bg-gradient-to-r"][class*="from-sky-600"], [class*="bg-gradient-to-r"][class*="from-indigo-600"] { background-image: none !important; background-color: #0369a1 !important; }
-      [class*="bg-gradient-to-r"][class*="from-sky-600"]:hover, [class*="bg-gradient-to-r"][class*="from-indigo-600"]:hover { background-color: #075985 !important; }
+      [class*="bg-gradient-to-r"][class*="from-sky-600"]:not(.btn-shimmer), [class*="bg-gradient-to-r"][class*="from-indigo-600"] { background-image: none !important; background-color: #0369a1 !important; }
+      [class*="bg-gradient-to-r"][class*="from-sky-600"]:not(.btn-shimmer):hover, [class*="bg-gradient-to-r"][class*="from-indigo-600"]:hover { background-color: #075985 !important; }
       #student-exam-banner-card { background: #0369a1 !important; box-shadow: none !important; }
-      h1 .bg-clip-text { background-image: none !important; color: #0369a1 !important; -webkit-text-fill-color: #0369a1; }
 
       /* Өмнө бараан загварт зориулсан бүрэлдэхүүнүүд → цайвар */
       .dk-online { background: #fff; border: 1px solid #e2e8f0; box-shadow: none; }
       .dk-live-dot { background: #10b981; box-shadow: none; }
-      .dk-live-dot::after { display: none; }
+      .dk-live-dot::after { border-color: #10b981; }
       .dk-avatar, .dk-avatar .st { box-shadow: 0 0 0 2px #fff; }
       .dk-ucard { background: #f8fafc; border: 1px solid #e2e8f0; }
       .dk-ucard:hover { transform: none; border-color: #7dd3fc; }
@@ -1176,14 +1167,29 @@
                       <g class="atom-ring-spin">
                         <g transform="rotate(30 32 32)">
                           <ellipse cx="32" cy="32" rx="24" ry="9.5" stroke="#0284c7" stroke-width="1.6" stroke-opacity="0.75" />
+                          <circle r="2.7" fill="#0ea5e9">
+                            <animateMotion dur="2.6s" repeatCount="indefinite">
+                              <mpath href="#atom-orbit-path" />
+                            </animateMotion>
+                          </circle>
                         </g>
 
                         <g transform="rotate(-30 32 32)">
                           <ellipse cx="32" cy="32" rx="24" ry="9.5" stroke="#4f46e5" stroke-width="1.6" stroke-opacity="0.75" />
+                          <circle r="2.7" fill="#6366f1">
+                            <animateMotion dur="3.1s" begin="-1.1s" repeatCount="indefinite">
+                              <mpath href="#atom-orbit-path" />
+                            </animateMotion>
+                          </circle>
                         </g>
 
                         <g transform="rotate(90 32 32)">
                           <ellipse cx="32" cy="32" rx="24" ry="9.5" stroke="#0d9488" stroke-width="1.6" stroke-opacity="0.75" />
+                          <circle r="2.7" fill="#14b8a6">
+                            <animateMotion dur="2.8s" begin="-1.9s" repeatCount="indefinite">
+                              <mpath href="#atom-orbit-path" />
+                            </animateMotion>
+                          </circle>
                         </g>
                       </g>
 
