@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Физик 11-р анги · Молекул физик, термодинамик — Жишиг шалгалт</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --line:#e5e7eb; --line2:#d1d5db; --text:#0f172a; --muted:#64748b;
+    --accent:#0369a1; --accent-bg:#e0f2fe; --ok:#047857; --ok-bg:#ecfdf5; --bad:#b91c1c; --bad-bg:#fef2f2;
+    --warn:#b45309; --warn-bg:#fffbeb; --r:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  sup,sub{font-size:.72em;line-height:0}
+  .hidden{display:none!important}
+  .wrap{max-width:820px;margin:0 auto;padding:0 16px}
+  .muted{color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;transition:background-color .15s,border-color .15s}
+  .btn:hover{background:#f8fafc}
+  a.btn{color:var(--text);text-decoration:none}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:#075985}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed}
+  .btn-danger{background:var(--bad);border-color:var(--bad);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+
+  /* ---- Эхлэх дэлгэц ---- */
+  #start{padding:32px 0 48px}
+  .start-card{max-width:560px;margin:0 auto;padding:28px}
+  .eyebrow{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  h1{font-size:22px;line-height:1.3;margin:6px 0 4px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#f1f5f9;border:1px solid var(--line);font-size:13px;font-weight:600;color:#334155}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .field input{width:100%;padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;outline:none}
+  .field input.err{border-color:var(--bad);background:#fff7f7}
+  .variants.err .variant{border-color:#fca5a5}
+  .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgb(3 105 161 / .12)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .variants{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .variant{padding:12px 6px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-weight:700;text-align:center}
+  .variant small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .variant.sel{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+  .rules{margin:18px 0;padding:12px 14px;border-radius:10px;background:var(--warn-bg);border:1px solid #fde68a;font-size:13.5px;color:#78350f}
+  .rules ul{margin:6px 0 0;padding-left:18px}
+  .rules li{margin:2px 0}
+  .resume{margin-bottom:16px;padding:12px 14px;border-radius:10px;background:var(--accent-bg);border:1px solid #bae6fd;font-size:14px}
+
+  /* ---- Шалгалтын толгой ---- */
+  #exam-head{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+  .head-title{min-width:0}
+  .head-title b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head-title span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .head-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .timer{font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:9px 12px;border-radius:10px;background:#f1f5f9;border:1px solid var(--line);min-width:84px;text-align:center}
+  .timer.warn{background:var(--warn-bg);border-color:#fcd34d;color:var(--warn)}
+  .timer.crit{background:var(--bad-bg);border-color:#fca5a5;color:var(--bad)}
+  .head-sub{display:flex;align-items:center;gap:12px;padding:0 0 8px;font-size:12.5px;color:var(--muted)}
+  .bar{flex:1;height:6px;background:#eef2f7;border-radius:999px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .25s}
+  .leaves{font-weight:700}
+  .leaves.on{color:var(--bad)}
+  .pills{display:flex;gap:5px;overflow-x:auto;padding:0 0 10px;scrollbar-width:thin}
+  .pill{flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:#fff;font-size:12px;font-weight:700;color:#475569;padding:0}
+  .pill.done{background:var(--accent-bg);border-color:#7dd3fc;color:var(--accent)}
+
+  /* ---- Асуултууд ---- */
+  #qs{padding:16px 0 40px}
+  .q{padding:18px 18px 16px;margin-bottom:12px;scroll-margin-top:150px}
+  .q-num{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:2px 9px;border-radius:999px;margin-bottom:8px}
+  .q-num .pts{color:var(--muted);font-weight:600;margin-left:4px}
+  .q-text{font-size:15.5px;margin-bottom:12px}
+  .fig{margin:4px 0 14px}
+  .fig svg{display:block;width:100%;height:auto}
+  .opts{display:grid;gap:7px}
+  .opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;transition:border-color .12s,background-color .12s}
+  .opt:hover{border-color:#93c5fd}
+  .opt .l{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:#475569;margin-top:1px}
+  .opt.sel{border-color:var(--accent);background:var(--accent-bg)}
+  .opt.sel .l{background:var(--accent);border-color:var(--accent);color:#fff}
+  .part{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 0;border-top:1px dashed var(--line)}
+  .part:first-of-type{border-top:0}
+  .boxes{display:inline-flex;gap:4px}
+  .box{width:36px;height:42px;text-align:center;font:700 19px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1.5px solid var(--line2);border-radius:8px;background:#fff;outline:none;padding:0}
+  .box::placeholder{color:#cbd5e1;font-style:italic;font-weight:600;font-size:15px}
+  .box:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgb(3 105 161 / .12)}
+  .box.filled{background:#f8fafc;border-color:#94a3b8}
+  .part-pts{font-size:12px;color:var(--muted)}
+  .submit-zone{padding:8px 0 24px;text-align:center}
+
+  /* ---- Цонх ---- */
+  .overlay{position:fixed;inset:0;background:rgb(15 23 42 / .45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{max-width:420px;width:100%;padding:22px}
+  .modal h3{margin:0 0 6px;font-size:17px}
+  .modal p{margin:0 0 16px;color:#334155;font-size:14.5px}
+  .modal .acts{display:flex;justify-content:flex-end;gap:8px}
+  .modal.danger h3{color:var(--bad)}
+
+  /* ---- Дүн ---- */
+  #result{padding:32px 0 48px}
+  .res-card{max-width:620px;margin:0 auto;padding:26px}
+  .score{display:flex;align-items:baseline;gap:8px;margin:14px 0 4px}
+  .score b{font-size:46px;line-height:1}
+  .score span{font-size:20px;color:var(--muted);font-weight:600}
+  .grade{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+  .stat{padding:10px;border:1px solid var(--line);border-radius:10px;text-align:center}
+  .stat b{display:block;font-size:17px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .grid-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:10px 0 18px}
+  .cell{border-radius:8px;padding:6px 0;text-align:center;font-size:12px;font-weight:700;border:1px solid}
+  .cell small{display:block;font-weight:600;font-size:11px}
+  .cell.ok{background:var(--ok-bg);border-color:#a7f3d0;color:var(--ok)}
+  .cell.bad{background:var(--bad-bg);border-color:#fecaca;color:var(--bad)}
+  .cell.half{background:var(--warn-bg);border-color:#fde68a;color:var(--warn)}
+  .cell.empty{background:#f8fafc;border-color:var(--line);color:#94a3b8}
+  .sync{font-size:13px;padding:8px 12px;border-radius:10px;background:#f1f5f9;margin-bottom:16px}
+  .sync.ok{background:var(--ok-bg);color:var(--ok)}
+  .sync.bad{background:var(--warn-bg);color:var(--warn)}
+  .notice{padding:10px 12px;border-radius:10px;font-size:13.5px;margin-bottom:12px}
+  .notice.bad{background:var(--bad-bg);color:var(--bad);border:1px solid #fecaca}
+  footer{padding:18px 0 28px;text-align:center;font-size:12px;color:#94a3b8}
+
+  body.locked{-webkit-user-select:none;user-select:none}
+  body.locked input{-webkit-user-select:text;user-select:text}
+
+  @media (max-width:560px){
+    .start-card,.res-card{padding:20px}
+    .row2{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .q{padding:14px 13px}
+    .timer{font-size:16px;min-width:72px;padding:8px 9px}
+    .head-right .btn{padding:8px 11px}
+  }
+  @media print{ body{display:none} }
+</style>
+</head>
+<body>
+
+<!-- ===== Эхлэх дэлгэц ===== -->
+<section id="start">
+  <div class="wrap">
+    <div class="card start-card">
+      <div class="eyebrow">Мандал 4-р сургууль · Жишиг шалгалт</div>
+      <h1 id="s-title"></h1>
+      <div class="meta">
+        <span class="chip">⏱ 40 минут</span>
+        <span class="chip">22 даалгавар</span>
+        <span class="chip">Нийт 30 оноо</span>
+        <span class="chip">4 хувилбар</span>
+      </div>
+
+      <div id="s-resume" class="resume hidden"></div>
+
+      <form id="s-form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="s-name">Овог, нэр</label>
+          <input id="s-name" type="text" maxlength="60" placeholder="Жишээ: Бат-Эрдэнэ Болд" required />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="s-class">Анги, бүлэг</label>
+            <input id="s-class" type="text" maxlength="12" required />
+          </div>
+          <div class="field">
+            <label for="s-code">Код <span class="muted">(заавал биш)</span></label>
+            <input id="s-code" type="text" maxlength="20" placeholder="—" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Хувилбар сонгох</label>
+          <div class="variants" id="s-variants"><button type="button" class="variant" data-v="1">1<small>хувилбар</small></button><button type="button" class="variant" data-v="2">2<small>хувилбар</small></button><button type="button" class="variant" data-v="3">3<small>хувилбар</small></button><button type="button" class="variant" data-v="4">4<small>хувилбар</small></button></div>
+        </div>
+
+        <div class="rules">
+          <b>Анхаар:</b>
+          <ul>
+            <li>«Эхлэх» дармагц 40 минутын цаг <b>шууд эхэлж</b>, зогсохгүй. Цаг дуусахад хариулт автоматаар илгээгдэнэ.</li>
+            <li>Өөр таб, цонх, апп руу <b>шилжихийг хориглоно</b>. 3 дахь удаад шалгалт автоматаар дуусна. Шилжсэн тоо багшид харагдана.</li>
+            <li>Хуудсыг дахин ачаалах нь таб шилжсэнд тооцогдоно.</li>
+            <li>Нөхөх даалгаврын нүд бүрт нэг цифр бичнэ.</li>
+          </ul>
+        </div>
+
+        <div id="s-err" class="notice bad hidden"></div>
+        <noscript><div class="notice bad">Хөтчийн JavaScript унтарсан байна. Chrome, Edge эсвэл Firefox-оор нээнэ үү.</div></noscript>
+        <button id="s-start" type="submit" class="btn btn-primary" style="width:100%;padding:13px">Эхлэх →</button>
+      </form>
+    </div>
+    <footer><a href="index.html" style="color:inherit">← Нүүр хуудас</a></footer>
+  </div>
+</section>
+
+<!-- ===== Шалгалт ===== -->
+<section id="exam" class="hidden">
+  <header id="exam-head">
+    <div class="wrap">
+      <div class="head-row">
+        <div class="head-title"><b id="h-title"></b><span id="h-who"></span></div>
+        <div class="head-right">
+          <div id="h-timer" class="timer">40:00</div>
+          <button type="button" class="btn btn-primary" id="h-submit">Илгээх</button>
+        </div>
+      </div>
+      <div class="head-sub">
+        <div class="bar"><i id="h-bar"></i></div>
+        <span id="h-count">0/22</span>
+        <span id="h-leaves" class="leaves">Таб: 0/3</span>
+      </div>
+      <div class="pills" id="h-pills"></div>
+    </div>
+  </header>
+  <main class="wrap" id="qs"></main>
+</section>
+
+<!-- ===== Дүн ===== -->
+<section id="result" class="hidden">
+  <div class="wrap">
+    <div class="card res-card" id="r-card"></div>
+    <footer>Мандал 4-р сургууль · Физик</footer>
+  </div>
+</section>
+
+<div id="overlay" class="overlay hidden"><div class="card modal" id="modal"></div></div>
+
+<script type="module">window.__jishigImport = function (u) { return import(u); };</script>
+<script>
+(function () {
+  "use strict";
+
+  var EXAM = {"grade": "11", "title": "Физик 11-р анги", "subject": "Молекул физик, термодинамик", "variants": {"1": [{"t": "Аяганд 180 г ус байна. Энэ нь хэдэн моль ус вэ? (M = 18 г/моль)", "o": ["10 моль", "18 моль", "1 моль", "0,1 моль", "3240 моль"]}, {"t": "Авогадрогийн тоо юуг илэрхийлэх вэ?", "o": ["1 л хий дахь молекулын тоог", "Нэг молекулын массыг", "1 г бодис дахь молекулын тоог", "1 моль бодис дахь бөөмийн (молекулын) тоог", "Хийн даралтыг"]}, {"t": "Хийн температур өсөхөд молекулуудын дундаж хурд хэрхэн өөрчлөгдөх вэ?", "o": ["Багасна", "Өөрчлөгдөхгүй", "Тэг болно", "Ихэснэ", "Эхлээд ихсээд буурна"]}, {"t": "1 моль идеал хий 300 К температурт 0,0249 м³ эзэлхүүнтэй бол даралт нь ойролцоогоор хэд вэ? (R = 8,31 Ж/(моль·К))", "o": ["≈1000 кПа", "≈200 кПа", "≈10 кПа", "≈50 кПа", "≈100 кПа"]}, {"t": "Автомашин удаан явсны дараа дугуйн даралт ихэсдэг. Яагаад?", "o": ["Дугуй агшдаг", "Дугуйн доторх агаар халж, бараг тогтмол эзэлхүүнд даралт нь өсдөг", "Дугуйд агаар нэмэгддэг", "Доторх агаар хөрдөг", "Гаднах даралт ихэсдэг"]}, {"t": "Усны гүнээс дээш хөөрч буй агаарын бөмбөлөг томорсоор байдаг. Яагаад?", "o": ["Дээш гарах тусам усны даралт буурч, бөмбөлгийн эзэлхүүн ихэсдэг", "Ус бөмбөлгийг халаадаг", "Бөмбөлгийн масс ихэсдэг", "Бөмбөлөгт агаар нэмэгддэг", "Дээш гарах тусам даралт ихэсдэг"]}, {"t": "Хийтэй тоглоомын бөмбөлгийг хүйтэнд гаргахад жижгэрдэг. Яагаад?", "o": ["Температур буурахад хийн эзэлхүүн багасдаг", "Хийн масс багасдаг", "Хий бөмбөлгөөс гардаг", "Резин агшдаг, хий өөрчлөгддөггүй", "Хүйтэнд даралт ихэсдэг"]}, {"t": "Тогтмол масстай идеал хийн 1→2 процессыг p–V диаграммд үзүүлэв. Энэ ямар процесс вэ?", "f": {"k": "proc", "type": "pV_iso"}, "o": ["Изобар", "Тодорхойлох боломжгүй", "Адиабат", "Изотерм", "Изохор"]}, {"t": "Тогтмол температурт 100 кПа даралттай 6 л хийг 3 л болтол шахав. Эцсийн даралт хэд вэ?", "o": ["600 кПа", "100 кПа", "300 кПа", "50 кПа", "200 кПа"]}, {"t": "Бойль–Мариоттын хууль аль процессыг тодорхойлдог вэ?", "o": ["Изотерм (T = const)", "Адиабат (Q = 0)", "Изобар (p = const)", "Бүх процессыг", "Изохор (V = const)"]}, {"t": "100 кПа тогтмол даралтад хийн эзэлхүүн 2 л-ээр ихсэв. Хийн хийсэн ажил хэд вэ?", "o": ["2000 Ж", "200 Ж", "20 Ж", "100 Ж", "50 Ж"]}, {"t": "Хийн 1→2 процессыг p–V диаграммд үзүүлэв. Хийн хийсэн ажлыг (будсан талбай) ол.", "f": {"k": "pvA", "p": 200, "v1": 1, "v2": 3}, "o": ["600 Ж", "800 Ж", "0,4 Ж", "400 Ж", "200 Ж"]}, {"t": "Хүйтэнд гараа үрэхэд дулаардаг. Яагаад?", "o": ["Гарын масс ихэсдэг", "Гарт дулаан нэмж өгдөг бодис үүсдэг", "Үрэлтийн хийсэн ажил дотоод энергийг ихэсгэдэг", "Агаар халдаг", "Цус хөрдөг"]}, {"t": "Аэрозол савнаас удаан шүршихэд сав хүйтэрдэг. Яагаад?", "o": ["Савны масс ихэсдэг", "Шүршсэн бодис хөлддөг", "Хий орчноос дулаан авдаг тул халдаг", "Хий шахагддаг", "Хий огцом тэлэхдээ ажил хийж, дотоод энерги нь буурдаг"]}, {"t": "Хийд 500 Ж дулаан өгөхөд хий 200 Ж ажил хийв. Дотоод энерги хэдээр өөрчлөгдөх вэ?", "o": ["−300 Ж", "+300 Ж", "+700 Ж", "+200 Ж", "+500 Ж"]}, {"t": "Тогтмол масстай идеал хийн дотоод энерги юунаас хамаардаг вэ?", "o": ["Зөвхөн температураас", "Савны өнгөнөөс", "Зөвхөн даралтаас", "Зөвхөн эзэлхүүнээс", "Савны хэлбэрээс"]}, {"t": "Даралтат тогоонд хоол хурдан болдог шалтгаан юу вэ?", "o": ["Ус ууршдаггүй", "Даралт ихсэхэд усны буцлах температур өсдөг", "Даралт ихсэхэд буцлах температур буурдаг", "Тогоо дулаан огт алддаггүй", "Хоолны масс багасдаг"]}, {"t": "Төмөр замын релсүүдийн хооронд завсар үлдээдгийн шалтгаан юу вэ?", "o": ["Халуунд релс уртсах тул", "Галт тэрэг хурдан явах", "Борооны ус урсгах", "Релсийг хөнгөлөх", "Хүйтэнд релс уртсах тул"]}, {"t": "Саванд 90 г ус (H<sub>2</sub>O) байна (M = 18 г/моль, N<sub>A</sub> = 6·10<sup>23</sup> моль<sup>−1</sup>).", "p": [{"l": "1) Бодисын тоо хэмжээ ν =", "k": "a", "u": "моль"}, {"l": "2) Молекулын тоо N =", "k": "bc", "u": "·10<sup>23</sup>"}]}, {"t": "100 кПа тогтмол даралтад хий 2 л-ээс 5 л хүртэл тэлж, 750 Ж дулаан авав.", "p": [{"l": "1) Хийн хийсэн ажил A =", "k": "abc", "u": "Ж"}, {"l": "2) Дотоод энергийн өөрчлөлт ΔU =", "k": "def", "u": "Ж"}]}, {"t": "Битүү саванд (V = const) 27 °C температуртай хийн даралт 100 кПа байв. Хийг 600 К хүртэл халаав.", "p": [{"l": "1) Анхны абсолют температур T<sub>1</sub> =", "k": "abc", "u": "К"}, {"l": "2) Эцсийн даралт p<sub>2</sub> =", "k": "def", "u": "кПа"}]}, {"t": "0 °C-ийн 1 кг мөсийг хайлуулаад, гарсан усыг 30 °C хүртэл халаав (λ = 3,4·10<sup>5</sup> Ж/кг, c = 4200 Ж/(кг·°C)).", "p": [{"l": "1) Мөсийг хайлуулахад Q<sub>1</sub> =", "k": "abc", "u": "кЖ"}, {"l": "2) Усыг халаахад Q<sub>2</sub> =", "k": "def", "u": "кЖ"}]}], "2": [{"t": "Эмнэлгийн баллонд 64 г хүчилтөрөгч (O<sub>2</sub>) байна. Хэдэн моль вэ? (M = 32 г/моль)", "o": ["4 моль", "2 моль", "2048 моль", "0,5 моль", "32 моль"]}, {"t": "1 моль ус ба 1 моль хүчилтөрөгчийн молекулын тоог харьцуулна уу.", "o": ["Харьцуулах боломжгүй", "Ижил", "Массаас хамаарна", "Усных их", "Хүчилтөрөгчийнх их"]}, {"t": "Сүрчгийн үнэр дулаан өрөөнд хүйтэн өрөөнийхөөс хурдан тархдаг шалтгаан юу вэ?", "o": ["Хүйтэнд молекулууд хурдан хөдөлдөг", "Хүйтэнд үнэр устдаг", "Дулаан өрөөнд даралт бага", "Дулаан агаар хүнд байдаг", "Өндөр температурт молекулууд хурдан хөдөлж, диффуз хурдасдаг"]}, {"t": "2 моль идеал хий 300 К температур, 100 кПа даралттай бол эзэлхүүн нь ойролцоогоор хэд вэ? (R = 8,31 Ж/(моль·К))", "o": ["≈0,025 м³", "≈0,5 м³", "≈0,005 м³", "≈0,05 м³", "≈5 м³"]}, {"t": "Аэрозол (шүршигч) савыг гал руу хаяж болохгүй. Яагаад?", "o": ["Хий шингэн болно", "Халахад доторх хийн даралт огцом өсч, сав дэлбэрч болно", "Савны эзэлхүүн багасна", "Даралт буурч сав хавчигдана", "Хий хөлдөнө"]}, {"t": "Шприцийн үзүүрийг хуруугаараа таглаад поршенийг түлхэхэд улам хэцүү болдог. Яагаад?", "o": ["Хийн эзэлхүүн багасч, даралт нь ихэсдэг", "Поршень тэлдэг", "Хий хөлддөг", "Хийн масс багасдаг", "Хийн даралт буурдаг"]}, {"t": "Халуун агаарын бөмбөлөг (аэростат) дээш хөөрөх шалтгаан юу вэ?", "o": ["Халсан агаар хүнд байдаг", "Халсан агаарын даралт тэг болдог", "Бөмбөлөг соронзон", "Халсан агаарын нягт хүйтэн агаарынхаас бага", "Хүйтэн агаар дээш хөөрдөг"]}, {"t": "Тогтмол масстай идеал хийн 1→2 процессыг V–T диаграммд үзүүлэв. Энэ ямар процесс вэ?", "f": {"k": "proc", "type": "VT_line"}, "o": ["Изотерм", "Адиабат", "Изохор", "Изобар", "Тодорхойлох боломжгүй"]}, {"t": "Битүү саванд 300 К-д 100 кПа даралттай хийг 600 К хүртэл халаав. Эцсийн даралт хэд вэ?", "o": ["50 кПа", "300 кПа", "200 кПа", "150 кПа", "600 кПа"]}, {"t": "Шарлийн хуулийн томьёог заа (тогтмол масстай хий).", "o": ["p/T = const (V = const)", "p/V = const", "pV = const (T = const)", "p·T = const", "V/T = const (p = const)"]}, {"t": "200 кПа тогтмол даралтад хий 1 л-ээс 3 л хүртэл тэлэв. Хийн хийсэн ажил хэд вэ?", "o": ["4000 Ж", "400 Ж", "600 Ж", "200 Ж", "40 Ж"]}, {"t": "Хийн 1→2 процессыг p–V диаграммд үзүүлэв. Хийн хийсэн ажлыг (будсан талбай) ол.", "f": {"k": "pvA", "p": 300, "v1": 1, "v2": 2}, "o": ["300 Ж", "600 Ж", "0,3 Ж", "900 Ж", "150 Ж"]}, {"t": "Дугуйн шахуургаар агаар шахахад шахуургын хоолой халдаг. Яагаад?", "o": ["Хоолойн масс ихэсдэг", "Агаарыг шахахад хийсэн ажил дотоод энерги болж хувирдаг", "Нарны гэрэл тусдаг", "Дугуйн резин халаадаг", "Агаар хөрдөг"]}, {"t": "Адиабат процесс гэж юу вэ?", "o": ["Дотоод энерги өөрчлөгдөхгүй процесс", "Тогтмол эзэлхүүнд явагдах процесс", "Тогтмол даралтад явагдах процесс", "Тогтмол температурт явагдах процесс", "Орчинтой дулаан солилцохгүй (Q = 0) явагдах процесс"]}, {"t": "Хий 300 Ж дулаан авч, дотоод энерги нь 100 Ж-ээр ихсэв. Хий хэдэн Ж ажил хийсэн бэ?", "o": ["+100 Ж", "+400 Ж", "+300 Ж", "−200 Ж", "+200 Ж"]}, {"t": "Изотерм процесст идеал хийн дотоод энергийн өөрчлөлт хэд вэ?", "o": ["ΔU = pV", "ΔU = Q", "ΔU = 0", "ΔU = A", "ΔU = −Q"]}, {"t": "1 кг усыг 10 °C-аар халаахад хэдэн кЖ дулаан хэрэгтэй вэ? (c = 4200 Ж/(кг·°C))", "o": ["4,2 кЖ", "84 кЖ", "42 кЖ", "420 кЖ", "21 кЖ"]}, {"t": "Шилэн савны гацсан төмөр тагийг халуун усанд дүрэхэд онгойдог. Яагаад?", "o": ["Шил илүү тэлдэг", "Таг агшдаг", "Ус тосолгоо болдог", "Савны агаар хөрдөг", "Төмөр шилнээс илүү тэлдэг"]}, {"t": "Саванд 36 г ус (H<sub>2</sub>O) байна (M = 18 г/моль, N<sub>A</sub> = 6·10<sup>23</sup> моль<sup>−1</sup>).", "p": [{"l": "1) Бодисын тоо хэмжээ ν =", "k": "a", "u": "моль"}, {"l": "2) Молекулын тоо N =", "k": "bc", "u": "·10<sup>23</sup>"}]}, {"t": "200 кПа тогтмол даралтад хий 1 л-ээс 3 л хүртэл тэлж, 1000 Ж дулаан авав.", "p": [{"l": "1) Хийн хийсэн ажил A =", "k": "abc", "u": "Ж"}, {"l": "2) Дотоод энергийн өөрчлөлт ΔU =", "k": "def", "u": "Ж"}]}, {"t": "Битүү саванд (V = const) 127 °C температуртай хийн даралт 150 кПа байв. Хийг 600 К хүртэл халаав.", "p": [{"l": "1) Анхны абсолют температур T<sub>1</sub> =", "k": "abc", "u": "К"}, {"l": "2) Эцсийн даралт p<sub>2</sub> =", "k": "def", "u": "кПа"}]}, {"t": "0 °C-ийн 0,5 кг мөсийг хайлуулаад, гарсан усыг 60 °C хүртэл халаав (λ = 3,4·10<sup>5</sup> Ж/кг, c = 4200 Ж/(кг·°C)).", "p": [{"l": "1) Мөсийг хайлуулахад Q<sub>1</sub> =", "k": "abc", "u": "кЖ"}, {"l": "2) Усыг халаахад Q<sub>2</sub> =", "k": "def", "u": "кЖ"}]}], "3": [{"t": "Хийжүүлсэн ундаанд 44 г нүүрсхүчлийн хий (CO<sub>2</sub>) уусгажээ. Хэдэн моль вэ? (M = 44 г/моль)", "o": ["1936 моль", "1 моль", "2 моль", "44 моль", "0,5 моль"]}, {"t": "Молийн массын нэгжийг заа.", "o": ["моль/г", "г/моль (кг/моль)", "Ж/моль", "г", "моль"]}, {"t": "Хийн абсолют температурыг 2 дахин ихэсгэхэд молекулын давших хөдөлгөөний дундаж кинетик энерги хэрхэн өөрчлөгдөх вэ?", "o": ["√2 дахин ихэснэ", "2 дахин багасна", "Өөрчлөгдөхгүй", "4 дахин ихэснэ", "2 дахин ихэснэ"]}, {"t": "pV = νRT тэгшитгэлд температурыг ямар нэгжээр орлуулах вэ?", "o": ["Жоуль (Ж)", "Паскаль (Па)", "Кельвин (К)", "Цельсийн градус (°C)", "Фаренгейт (°F)"]}, {"t": "Халуун хоол хийсэн савыг сайтар таглаад хөргөгчинд хийхэд таг нь онгойлгоход хэцүү болдог. Яагаад?", "o": ["Агаарын масс ихэсдэг", "Доторх агаар хөрж, даралт нь буурдаг", "Хоол тагийг наадаг", "Доторх агаарын даралт ихэсдэг", "Таг тэлдэг"]}, {"t": "Тогтмол температурт хийн эзэлхүүнийг 3 дахин багасгавал даралт хэрхэн өөрчлөгдөх вэ?", "o": ["√3 дахин ихэснэ", "3 дахин ихэснэ", "3 дахин багасна", "Өөрчлөгдөхгүй", "9 дахин ихэснэ"]}, {"t": "Тогтмол даралтад хийн абсолют температурыг 2 дахин ихэсгэхэд эзэлхүүн хэрхэн өөрчлөгдөх вэ?", "o": ["2 дахин багасна", "4 дахин ихэснэ", "√2 дахин ихэснэ", "2 дахин ихэснэ", "Өөрчлөгдөхгүй"]}, {"t": "Тогтмол масстай идеал хийн 1→2 процессыг p–T диаграммд үзүүлэв. Энэ ямар процесс вэ?", "f": {"k": "proc", "type": "pT_line"}, "o": ["Изотерм", "Изохор", "Изобар", "Адиабат", "Тодорхойлох боломжгүй"]}, {"t": "Тогтмол даралтад 300 К температуртай 2 л хийг 450 К хүртэл халаав. Эцсийн эзэлхүүн хэд вэ?", "o": ["3 л", "1,33 л", "4 л", "2 л", "6 л"]}, {"t": "Изохор процесст хий ажил хийх үү?", "o": ["Тодорхойлох боломжгүй", "Хийхгүй (A = 0)", "Сөрөг ажил хийнэ", "Эерэг ажил хийнэ", "Авсан дулаантай тэнцүү ажил хийнэ"]}, {"t": "300 кПа тогтмол даралтад хийн эзэлхүүн 1 л-ээр ихсэв. Хийн хийсэн ажил хэд вэ?", "o": ["300 Ж", "3000 Ж", "100 Ж", "600 Ж", "30 Ж"]}, {"t": "Хийн 1→2 процессыг p–V диаграммд үзүүлэв. Хийн хийсэн ажлыг (будсан талбай) ол.", "f": {"k": "pvA", "p": 200, "v1": 2, "v2": 5}, "o": ["300 Ж", "0,6 Ж", "600 Ж", "1000 Ж", "400 Ж"]}, {"t": "Биеийн дотоод энергийг өөрчлөх хоёр аргыг заа.", "o": ["Зөвхөн хөргөх", "Будах ба тослох", "Зөвхөн халаах", "Ажил хийх ба дулаан дамжуулах", "Массыг өөрчлөх ба хөдөлгөх"]}, {"t": "Агаарыг маш огцом шахахад (адиабат) түүний температур хэрхэн өөрчлөгдөх вэ?", "o": ["Өөрчлөгдөхгүй", "Буурна", "Эхлээд буураад дараа нь өснө", "Тэг болно", "Өснө"]}, {"t": "Изохор процесст хийд 400 Ж дулаан өгөв. Дотоод энерги хэдээр өөрчлөгдөх вэ?", "o": ["0 Ж", "+800 Ж", "+200 Ж", "−400 Ж", "+400 Ж"]}, {"t": "Хийг тогтмол эзэлхүүнд халаахад түүний дотоод энерги хэрхэн өөрчлөгдөх вэ?", "o": ["Өөрчлөгдөхгүй", "Ихэснэ", "Багасна", "Тэг болно", "Хоёр дахин багасна"]}, {"t": "Халуун, хүйтэн усыг хольж дулааны тэнцвэрт ормогц юу биелэх вэ? (алдагдалгүй)", "o": ["Халуун ус илүү их дулаан авна", "Халуун усны алдсан дулаан = хүйтэн усны авсан дулаан", "Холимгийн температур 0 °C болно", "Хоёр усны масс тэнцүү болно", "Дулаан солилцоо явагдахгүй"]}, {"t": "Эзэлхүүн ба шугаман тэлэлтийн коэффициентийн холбоог заа.", "o": ["β = α³", "β = α", "α = 3β", "β = 3α", "β = 2α"]}, {"t": "Саванд 64 г хүчилтөрөгч (O<sub>2</sub>) байна (M = 32 г/моль, N<sub>A</sub> = 6·10<sup>23</sup> моль<sup>−1</sup>).", "p": [{"l": "1) Бодисын тоо хэмжээ ν =", "k": "a", "u": "моль"}, {"l": "2) Молекулын тоо N =", "k": "bc", "u": "·10<sup>23</sup>"}]}, {"t": "150 кПа тогтмол даралтад хий 2 л-ээс 6 л хүртэл тэлж, 1500 Ж дулаан авав.", "p": [{"l": "1) Хийн хийсэн ажил A =", "k": "abc", "u": "Ж"}, {"l": "2) Дотоод энергийн өөрчлөлт ΔU =", "k": "def", "u": "Ж"}]}, {"t": "Битүү саванд (V = const) 27 °C температуртай хийн даралт 120 кПа байв. Хийг 450 К хүртэл халаав.", "p": [{"l": "1) Анхны абсолют температур T<sub>1</sub> =", "k": "abc", "u": "К"}, {"l": "2) Эцсийн даралт p<sub>2</sub> =", "k": "def", "u": "кПа"}]}, {"t": "0 °C-ийн 1 кг мөсийг хайлуулаад, гарсан усыг 50 °C хүртэл халаав (λ = 3,4·10<sup>5</sup> Ж/кг, c = 4200 Ж/(кг·°C)).", "p": [{"l": "1) Мөсийг хайлуулахад Q<sub>1</sub> =", "k": "abc", "u": "кЖ"}, {"l": "2) Усыг халаахад Q<sub>2</sub> =", "k": "def", "u": "кЖ"}]}], "4": [{"t": "Хүүхдийн бөмбөлөгт 8 г гели (He) байна. Хэдэн моль вэ? (M = 4 г/моль)", "o": ["8 моль", "2 моль", "0,5 моль", "32 моль", "4 моль"]}, {"t": "2 моль бодист хэдэн молекул байх вэ? (N<sub>A</sub> = 6·10<sup>23</sup> моль<sup>−1</sup>)", "o": ["36·10<sup>46</sup>", "3·10<sup>23</sup>", "2·10<sup>23</sup>", "6·10<sup>23</sup>", "12·10<sup>23</sup>"]}, {"t": "Өрөөний температур 27 °C бол абсолют температур хэд вэ?", "o": ["300 К", "327 К", "246 К", "−246 К", "27 К"]}, {"t": "Тогтмол эзэлхүүнтэй саванд байгаа хийн абсолют температурыг 2 дахин ихэсгэвэл даралт хэрхэн өөрчлөгдөх вэ?", "o": ["2 дахин багасна", "√2 дахин ихэснэ", "Өөрчлөгдөхгүй", "2 дахин ихэснэ", "4 дахин ихэснэ"]}, {"t": "Битүү саванд байгаа хийн температурыг 300 К-ээс 600 К болгоход даралт хэрхэн өөрчлөгдөх вэ?", "o": ["2 дахин багасна", "Өөрчлөгдөхгүй", "4 дахин ихэснэ", "2 дахин ихэснэ", "300 кПа-аар ихэснэ"]}, {"t": "Изотерм процесст тогтмол масстай хийн pV үржвэр ямар байх вэ?", "o": ["Буурна", "Тогтмол хадгалагдана", "Ихэснэ", "Хоёр дахин ихэснэ", "Тэг болно"]}, {"t": "Гей-Люссакийн хууль аль процессыг тодорхойлдог вэ?", "o": ["Бүх процессыг", "Изотерм (T = const)", "Адиабат (Q = 0)", "Изохор (V = const)", "Изобар (p = const)"]}, {"t": "Тогтмол масстай идеал хийн 1→2 процессыг p–V диаграммд үзүүлэв. Энэ ямар процесс вэ?", "f": {"k": "proc", "type": "pV_isochoric"}, "o": ["Адиабат", "Тодорхойлох боломжгүй", "Изобар", "Изохор", "Изотерм"]}, {"t": "Тогтмол температурт 200 кПа даралттай 2 л хийн даралтыг 100 кПа болгов. Эцсийн эзэлхүүн хэд вэ?", "o": ["4 л", "8 л", "3 л", "1 л", "2 л"]}, {"t": "Изобар процесс гэж юу вэ?", "o": ["Тогтмол эзэлхүүнд явагдах процесс", "Тогтмол температурт явагдах процесс", "Орчинтой дулаан солилцохгүй процесс", "Тогтмол даралтад явагдах процесс", "Хийн масс өөрчлөгдөх процесс"]}, {"t": "150 кПа тогтмол даралтад хий 2 л-ээс 4 л хүртэл тэлэв. Хийн хийсэн ажил хэд вэ?", "o": ["75 Ж", "900 Ж", "300 Ж", "3000 Ж", "600 Ж"]}, {"t": "Хийн 1→2 процессыг p–V диаграммд үзүүлэв. Хийн хийсэн ажлыг (будсан талбай) ол.", "f": {"k": "pvA", "p": 100, "v1": 1, "v2": 6}, "o": ["600 Ж", "500 Ж", "100 Ж", "1000 Ж", "0,5 Ж"]}, {"t": "Термодинамикийн I хуулийг заа (A — хийн хийсэн ажил).", "o": ["Q = A − ΔU", "Q = ΔU + A", "Q = ΔU · A", "ΔU = Q + A", "Q = ΔU − A"]}, {"t": "Хийжүүлсэн ундааны лонхыг онгойлгоход амсарт нь цагаан «утаа» үүсдэг. Үүний шалтгаан?", "o": ["Хий огцом тэлж хөрснөөр усны уур конденсацлагддаг", "Ундааны масс ихэсдэг", "Лонх халдаг", "Хий шатдаг", "Ундаа буцалдаг"]}, {"t": "Адиабат процесст хий 150 Ж ажил хийв. Дотоод энерги хэдээр өөрчлөгдөх вэ?", "o": ["+150 Ж", "−150 Ж", "+300 Ж", "0 Ж", "−300 Ж"]}, {"t": "Нэг атомт идеал хийн дотоод энергийн томьёог заа.", "o": ["U = pV/T", "U = (3/2)νRT", "U = νRT/2", "U = 3νR/T", "U = (2/3)νRT"]}, {"t": "Ууршилтын хувийн дулааны (L) нэгжийг заа.", "o": ["Ж/кг", "Ж", "Вт", "кг/Ж", "Ж/(кг·°C)"]}, {"t": "Өвөл ус дүүрэн хоолой хагардаг шалтгаан юу вэ?", "o": ["Ус хөлдөхдөө тэлдэг", "Хоолой хүйтэнд тэлдэг", "Усны масс ихэсдэг", "Ус хөлдөхдөө агшдаг", "Даралт буурдаг"]}, {"t": "Саванд 12 г гели (He) байна (M = 4 г/моль, N<sub>A</sub> = 6·10<sup>23</sup> моль<sup>−1</sup>).", "p": [{"l": "1) Бодисын тоо хэмжээ ν =", "k": "a", "u": "моль"}, {"l": "2) Молекулын тоо N =", "k": "bc", "u": "·10<sup>23</sup>"}]}, {"t": "300 кПа тогтмол даралтад хий 1 л-ээс 2 л хүртэл тэлж, 750 Ж дулаан авав.", "p": [{"l": "1) Хийн хийсэн ажил A =", "k": "abc", "u": "Ж"}, {"l": "2) Дотоод энергийн өөрчлөлт ΔU =", "k": "def", "u": "Ж"}]}, {"t": "Битүү саванд (V = const) 77 °C температуртай хийн даралт 140 кПа байв. Хийг 700 К хүртэл халаав.", "p": [{"l": "1) Анхны абсолют температур T<sub>1</sub> =", "k": "abc", "u": "К"}, {"l": "2) Эцсийн даралт p<sub>2</sub> =", "k": "def", "u": "кПа"}]}, {"t": "0 °C-ийн 2 кг мөсийг хайлуулаад, гарсан усыг 20 °C хүртэл халаав (λ = 3,4·10<sup>5</sup> Ж/кг, c = 4200 Ж/(кг·°C)).", "p": [{"l": "1) Мөсийг хайлуулахад Q<sub>1</sub> =", "k": "abc", "u": "кЖ"}, {"l": "2) Усыг халаахад Q<sub>2</sub> =", "k": "def", "u": "кЖ"}]}]}};
+  var KEYS = {"1": "FkMDB0NWbw8xSlVRLUFfTyVMSEMpFgFSKltfSyJRQUMvRk1OcA9cSjxRRUEyT01MJkNAFmlSRFswS09RKENCRiNOGA8xSlVRK0FfTyBMOU1OUkQcBFtJMjhRWENCRlJcFnBcM1tAWVNRQUNaUVFOaQErSkpDWUFfT1NeVEMxGHZSW01DS09RXFNYRjwxSQ==", "2": "FkMDB0NWbw8ySlVRK0FfTyRMSEMoFgFSKltfSyJRQUMqRk1OcA9cSjpRRUEyT01MJkNAFmxSRFsxS09RKENCRiROGA8zSlVRKkFfTyRMOU1OUkQcBFtJMjhRX0NCRlBeFnBcM1tHWVNRQUNYVFFOaQErSk1DWUFfT1NcUUMxGHZSWU5DS09RXFNYRjwxSQ==", "3": "FkMDB0NWbw8ySlVRK0FfTyRMSEMvFgFSKltfSyFRQUMqRk1Odg9cSjhRRUExT01MJUNAFm5SRFs3S09RKENCRiROGA8ySlVRK0FfTyVMOU1OUkQcBFtJMjhRX0NCRlBeFnBcM1tFWVNRQUNXVFFOaQErSkpDWUFfT1BWVEMxGHZSW01DS09RX1BeRjwxSQ==", "4": "FkMDB0NWbw8ySlVRLEFfTyBMSEMoFgFSLFtfSyFRQUMrRk1OcA9cSjhRRUE3T01MJ0NAFm9SRFsxS09RLENCRiNOGA8ySlVRKEFfTyBMOU1OUkQcBFtJMjhRXkNCRlBUFnBcM1tAWVNRQUNaUVFOaQErSkpGWUFfT1NWVEMxGHZSXkFDS09RXFdWRjwxSQ=="};
+  var FB_CONFIG = {
+    apiKey: "AIzaSyBWj422MjeqrwZoblVTRlmQNjonl5sEino",
+    authDomain: "physic-db0ee.firebaseapp.com",
+    projectId: "physic-db0ee",
+    storageBucket: "physic-db0ee.firebasestorage.app",
+    messagingSenderId: "1089020206896",
+    appId: "1:1089020206896:web:ca6b764a3449eec21f72f5"
+  };
+
+  var MINUTES = 40;
+  var DURATION_MS = MINUTES * 60 * 1000;
+  var MAX_LEAVES = 3;
+  var LS_ACTIVE = "jishig_active_v1_" + EXAM.grade;
+  var LS_RESULTS = "physics_edu_jishig_results_v1";
+  var LS_PENDING = "jishig_pending_v1";
+  var LS_LAST = "jishig_last_v1_" + EXAM.grade;
+  var LETTERS = ["A", "B", "C", "D", "E"];
+
+  var S = null;            // идэвхтэй оролдлого
+  var away = false;        // таб/цонхноос гарсан эсэх
+  var tickTimer = null;
+  var beatTimer = null;
+  var lastBeat = 0;
+  var chosenVariant = null;
+
+  // ---------------------------------------------------------------- туслах
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (_) {} }
+  function genId() { return "j" + EXAM.grade + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function fmt(ms) {
+    var t = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(t / 60), s = t % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec / 60), s = sec % 60;
+    return m ? (m + " мин " + (s < 10 ? "0" : "") + s + " сек") : (s + " сек");
+  }
+  function decodeKey(v) {
+    var k = "mandal4-physics", raw = atob(KEYS[v]), out = "";
+    for (var i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+    return JSON.parse(out);
+  }
+  function questions() { return EXAM.variants[String(S.variant)]; }
+  function examTitle(v) { return EXAM.title + " — " + EXAM.subject + " · Хувилбар " + v; }
+
+  // ---------------------------------------------------------------- SVG зургууд
+  var AX = "#334155", GR = "#e5e7eb", LN = "#0f172a";
+  function svgOpen(w, h, maxw) {
+    return '<svg viewBox="0 0 ' + w + " " + h + '" style="max-width:' + (maxw || w) + 'px" font-family="system-ui,Arial,sans-serif" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="' + AX + '"/></marker></defs>';
+  }
+  function line(x1, y1, x2, y2, st) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" ' + (st || 'stroke="' + AX + '"') + "/>"; }
+  function text(x, y, s, a, extra) { return '<text x="' + x + '" y="' + y + '" font-size="11" fill="' + AX + '"' + (a ? ' text-anchor="' + a + '"' : "") + (extra || "") + ">" + s + "</text>"; }
+  function dot(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="3.6" fill="' + LN + '"/>'; }
+  function lbl(x, y, s, a) { return '<text x="' + x + '" y="' + y + '" font-size="12" font-weight="700" fill="' + LN + '"' + (a ? ' text-anchor="' + a + '"' : "") + ">" + s + "</text>"; }
+  function axes(ox, oy, xEnd, yTop) {
+    return line(ox, oy, xEnd, oy, 'stroke="' + AX + '" stroke-width="1.4" marker-end="url(#ar)"') +
+           line(ox, oy, ox, yTop, 'stroke="' + AX + '" stroke-width="1.4" marker-end="url(#ar)"');
+  }
+
+  function figPvArea(f) {
+    var ox = 46, oy = 180, X = function (v) { return ox + v * 36; }, Y = function (p) { return oy - p * 0.4; };
+    var s = svgOpen(330, 215, 340), i;
+    for (i = 1; i <= 7; i++) s += line(X(i), Y(0), X(i), Y(340), 'stroke="' + GR + '"');
+    for (i = 100; i <= 300; i += 100) s += line(X(0), Y(i), X(7), Y(i), 'stroke="' + GR + '"');
+    s += '<rect x="' + X(f.v1) + '" y="' + Y(f.p) + '" width="' + (X(f.v2) - X(f.v1)) + '" height="' + (oy - Y(f.p)) + '" fill="#cbd5e1"/>';
+    var dash = 'stroke="#475569" stroke-dasharray="4 3"';
+    s += line(X(0), Y(f.p), X(f.v1), Y(f.p), dash) + line(X(f.v1), Y(f.p), X(f.v1), oy, dash) + line(X(f.v2), Y(f.p), X(f.v2), oy, dash);
+    s += axes(ox, oy, 318, 22);
+    for (i = 0; i <= 7; i++) s += text(X(i), oy + 15, i, "middle");
+    for (i = 0; i <= 300; i += 100) s += text(ox - 6, Y(i) + 4, i, "end");
+    s += line(X(f.v1), Y(f.p), X(f.v2), Y(f.p), 'stroke="' + LN + '" stroke-width="2.6"');
+    s += dot(X(f.v1), Y(f.p)) + dot(X(f.v2), Y(f.p));
+    s += lbl(X(f.v1), Y(f.p) - 9, "1", "middle") + lbl(X(f.v2), Y(f.p) - 9, "2", "middle");
+    s += text(ox + 8, 20, "<tspan font-style='italic'>p</tspan>, кПа") + text(318, oy + 32, "<tspan font-style='italic'>V</tspan>, л", "end");
+    return s + "</svg>";
+  }
+
+  function figProc(f) {
+    var ox = 34, oy = 140, s = svgOpen(240, 170, 260), xl = "V", yl = "p", i;
+    s += axes(ox, oy, 226, 12);
+    if (f.type === "pV_iso") {
+      var pts = [], X = function (v) { return ox + v * 40; }, Y = function (p) { return oy - p * 26; };
+      for (i = 0; i <= 40; i++) { var v = 0.95 + (4.4 - 0.95) * i / 40; pts.push(X(v).toFixed(1) + "," + Y(4 / v).toFixed(1)); }
+      s += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + LN + '" stroke-width="2.4"/>';
+      s += dot(X(0.95), Y(4 / 0.95)) + dot(X(4.4), Y(4 / 4.4));
+      s += lbl(X(0.95) + 7, Y(4 / 0.95) - 2, "1") + lbl(X(4.4) + 2, Y(4 / 4.4) - 9, "2");
+    } else if (f.type === "pV_isochoric") {
+      s += line(130, 110, 130, 45, 'stroke="' + LN + '" stroke-width="2.4"');
+      s += dot(130, 110) + dot(130, 45) + lbl(138, 114, "1") + lbl(138, 49, "2");
+    } else {
+      xl = "T"; yl = f.type === "VT_line" ? "V" : "p";
+      var P = function (t) { return [ox + t * (212 - ox), oy + t * (36 - oy)]; };
+      s += line(ox, oy, 212, 36, 'stroke="' + LN + '" stroke-width="2.4"');
+      var a = P(0.36), b = P(0.82);
+      s += dot(a[0], a[1]) + dot(b[0], b[1]) + lbl(a[0] - 4, a[1] - 9, "1", "middle") + lbl(b[0] - 4, b[1] - 9, "2", "middle");
+    }
+    s += text(ox + 8, 16, "<tspan font-style='italic' font-size='13'>" + yl + "</tspan>") + text(226, oy + 20, "<tspan font-style='italic' font-size='13'>" + xl + "</tspan>", "end");
+    return s + "</svg>";
+  }
+
+  function figThermo(f) {
+    var Y = function (t) { return 196 - (t + 20) * 2.4; }, s = svgOpen(120, 252, 130), t;
+    s += '<path d="M34,' + Y(50) + ' V18 a9,9 0 0 1 18,0 V' + 208 + '" fill="#fff" stroke="' + LN + '" stroke-width="2"/>';
+    s += '<path d="M34,' + Y(50) + ' V208" stroke="' + LN + '" stroke-width="2"/>';
+    s += '<rect x="38.5" y="' + Y(f.v) + '" width="9" height="' + (214 - Y(f.v)) + '" fill="#475569"/>';
+    s += '<circle cx="43" cy="222" r="16" fill="#475569" stroke="' + LN + '" stroke-width="2"/>';
+    for (t = -20; t <= 50; t += 2) {
+      var major = t % 10 === 0;
+      s += line(52, Y(t), major ? 62 : 57, Y(t), 'stroke="' + LN + '" stroke-width="' + (major ? 1.5 : 1) + '"');
+      if (major) s += text(66, Y(t) + 4, t);
+    }
+    s += text(66, 14, "°C");
+    return s + "</svg>";
+  }
+
+  function figTQ() {
+    var ox = 46, oy = 190, X = function (q) { return ox + q * 5.2; }, Y = function (t) { return oy - t * 1.5; }, s = svgOpen(330, 230, 340), i;
+    for (i = 10; i <= 50; i += 10) s += line(X(i), Y(0), X(i), Y(100), 'stroke="' + GR + '"');
+    for (i = 20; i <= 100; i += 20) s += line(X(0), Y(i), X(50), Y(i), 'stroke="' + GR + '"');
+    var dash = 'stroke="#475569" stroke-dasharray="4 3"';
+    s += line(X(0), Y(80), X(20), Y(80), dash) + line(X(20), Y(80), X(20), oy, dash);
+    s += line(X(0), Y(60), X(40), Y(60), dash) + line(X(40), Y(60), X(40), oy, dash);
+    s += axes(ox, oy, 318, 24);
+    for (i = 0; i <= 50; i += 10) s += text(X(i), oy + 15, i, "middle");
+    for (i = 0; i <= 100; i += 20) s += text(ox - 6, Y(i) + 4, i, "end");
+    s += line(X(0), Y(20), X(20), Y(80), 'stroke="' + LN + '" stroke-width="2.4"') + line(X(0), Y(20), X(40), Y(60), 'stroke="' + LN + '" stroke-width="2.4"');
+    s += dot(X(20), Y(80)) + dot(X(40), Y(60)) + dot(X(0), Y(20));
+    s += lbl(X(20) + 7, Y(80) + 1, "А") + lbl(X(40) + 7, Y(60) + 1, "Б");
+    s += text(ox + 8, 22, "<tspan font-style='italic'>t</tspan>, °C") + text(318, oy + 32, "<tspan font-style='italic'>Q</tspan>, кЖ", "end");
+    return s + "</svg>";
+  }
+
+  function figHeat(f) {
+    var ice = f.k === "ice", ymin = ice ? -40 : 0, ymax = ice ? 140 : f.ymax;
+    var ox = 50, top = 26, bot = 212;
+    var X = function (m) { return ox + m * 14.5; }, Y = function (t) { return bot - (t - ymin) / (ymax - ymin) * (bot - top); };
+    var s = svgOpen(340, 252, 350), i;
+    for (i = 3; i <= 18; i += 3) s += line(X(i), Y(ymin), X(i), Y(ymax), 'stroke="' + GR + '"');
+    for (i = ymin; i <= ymax; i += 20) s += line(X(0), Y(i), X(18), Y(i), 'stroke="' + GR + '"');
+    s += line(ox, Y(0), 326, Y(0), 'stroke="' + AX + '" stroke-width="1.4" marker-end="url(#ar)"');
+    s += line(ox, Y(ymin), ox, 12, 'stroke="' + AX + '" stroke-width="1.4" marker-end="url(#ar)"');
+    for (i = 0; i <= 18; i += 3) s += text(X(i), bot + 15, i, "middle");
+    for (i = ymin; i <= ymax; i += 20) s += text(ox - 6, Y(i) + 3.5, i, "end", ' font-size="10"');
+    var P = ice ? [[0, -30], [2, 0], [6, 0], [9, 100], [15, 100], [17, 120]]
+                : [[0, 0], [2, f.tm], [6, f.tm], [9, f.tb], [15, f.tb], [17, f.tb + 20]];
+    s += '<polyline points="' + P.map(function (p) { return X(p[0]) + "," + Y(p[1]); }).join(" ") + '" fill="none" stroke="' + LN + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    var names = ["A", "B", "C", "D", "E", "F"], off = [ice ? [6, 12] : [7, -5], [-2, -9], [-2, -9], [-2, -9], [-2, -9], [7, 4]];
+    P.forEach(function (p, k) { s += dot(X(p[0]), Y(p[1])) + lbl(X(p[0]) + off[k][0], Y(p[1]) + off[k][1], names[k], k === 0 || k === 5 ? "" : "middle"); });
+    s += text(ox + 8, 18, "<tspan font-style='italic'>t</tspan>, °C") + text(326, bot + 32, "<tspan font-style='italic'>τ</tspan>, мин", "end");
+    return s + "</svg>";
+  }
+
+  function figBimetal() {
+    var s = svgOpen(300, 175, 320);
+    s += '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#64748b" stroke-width="1.5"/></pattern></defs>';
+    s += '<rect x="18" y="18" width="16" height="70" fill="url(#hatch)" stroke="' + LN + '"/>';
+    s += '<rect x="34" y="34" width="236" height="19" fill="#d1d5db" stroke="' + LN + '"/>';
+    s += '<rect x="34" y="53" width="236" height="19" fill="#4b5563" stroke="' + LN + '"/>';
+    s += text(152, 47.5, "зэс (α = 17·10⁻⁶ 1/°C)", "middle", ' font-size="11.5" fill="#0f172a"');
+    s += '<text x="152" y="66.5" font-size="11.5" fill="#fff" text-anchor="middle">ган (α = 12·10⁻⁶ 1/°C)</text>';
+    s += line(152, 132, 152, 82, 'stroke="' + LN + '" stroke-width="1.6" marker-end="url(#ar)"');
+    s += '<path d="M118,146 q8.5,-12 17,0 t17,0 t17,0 t17,0" fill="none" stroke="' + LN + '" stroke-width="1.8"/>';
+    s += text(152, 168, "халаагуур", "middle", ' font-size="12"');
+    return s + "</svg>";
+  }
+
+  function renderFig(f) {
+    if (!f) return "";
+    var h = f.k === "pvA" ? figPvArea(f) : f.k === "proc" ? figProc(f) : f.k === "thermo" ? figThermo(f)
+          : f.k === "tq" ? figTQ() : (f.k === "heat" || f.k === "ice") ? figHeat(f) : f.k === "bimetal" ? figBimetal() : "";
+    return h ? '<div class="fig">' + h + "</div>" : "";
+  }
+
+  // ---------------------------------------------------------------- эхлэх дэлгэц
+  function initStart() {
+    $("s-title").textContent = EXAM.title + " — " + EXAM.subject;
+    document.title = EXAM.title + " · " + EXAM.subject + " — Жишиг шалгалт";
+    $("s-class").placeholder = "Жишээ: " + EXAM.grade + "Б";
+    Array.prototype.forEach.call(document.querySelectorAll(".variant"), function (b) {
+      b.addEventListener("click", function () {
+        chosenVariant = Number(b.getAttribute("data-v"));
+        Array.prototype.forEach.call(document.querySelectorAll(".variant"), function (x) { x.classList.toggle("sel", x === b); });
+        $("s-variants").classList.remove("err");
+        if (!$("s-err").classList.contains("hidden")) validateStart(true);
+      });
+    });
+    ["s-name", "s-class"].forEach(function (id) {
+      $(id).addEventListener("input", function () { $(id).classList.remove("err"); if (!$("s-err").classList.contains("hidden")) validateStart(true); });
+    });
+    $("s-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!validateStart(true)) return;
+      startExam($("s-name").value.trim(), $("s-class").value.trim(), $("s-code").value.trim(), chosenVariant);
+    });
+  }
+  function validateStart(show) {
+    var miss = [];
+    var nameOk = $("s-name").value.trim().length >= 2, clsOk = $("s-class").value.trim().length >= 1;
+    if (!nameOk) miss.push("овог, нэрээ бичнэ үү");
+    if (!clsOk) miss.push("анги, бүлгээ бичнэ үү (жишээ нь " + EXAM.grade + "Б)");
+    if (!chosenVariant) miss.push("1–4-өөс хувилбараа сонгоно уу");
+    if (show) {
+      $("s-name").classList.toggle("err", !nameOk);
+      $("s-class").classList.toggle("err", !clsOk);
+      $("s-variants").classList.toggle("err", !chosenVariant);
+      $("s-err").innerHTML = miss.length ? "Эхлэхийн өмнө: " + miss.join("; ") + "." : "";
+      $("s-err").classList.toggle("hidden", !miss.length);
+    }
+    return miss.length === 0;
+  }
+
+  // ---------------------------------------------------------------- шалгалт эхлүүлэх
+  function startExam(name, cls, code, variant) {
+    S = { id: genId(), variant: variant, name: name, cls: cls, code: code, startedAt: Date.now(), answers: {}, leaves: 0, done: false };
+    save();
+    enterExam();
+    heartbeat(true);
+  }
+
+  function enterExam() {
+    $("start").classList.add("hidden");
+    $("result").classList.add("hidden");
+    $("exam").classList.remove("hidden");
+    document.body.classList.add("locked");
+    renderExam();
+    tick();
+    clearInterval(tickTimer); tickTimer = setInterval(tick, 500);
+    clearInterval(beatTimer); beatTimer = setInterval(function () { heartbeat(true); }, 30000);
+    try { history.pushState({ exam: 1 }, "", location.href); } catch (_) {}
+    window.scrollTo(0, 0);
+  }
+
+  function save() { if (S && !S.done) lsSet(LS_ACTIVE, S); }
+
+  function renderExam() {
+    var qs = questions();
+    $("h-title").textContent = EXAM.title + " · Хувилбар " + S.variant;
+    $("h-who").textContent = S.name + " · " + S.cls;
+    var pills = "", html = "";
+    qs.forEach(function (q, i) {
+      pills += '<button type="button" class="pill" data-go="' + i + '">' + (i + 1) + "</button>";
+      var isFill = !!q.p;
+      html += '<article class="card q" id="q' + i + '">';
+      html += '<span class="q-num">' + (i + 1) + '<span class="pts">· ' + (isFill ? "3 оноо" : "1 оноо") + "</span></span>";
+      html += '<div class="q-text">' + q.t + "</div>" + renderFig(q.f);
+      if (!isFill) {
+        html += '<div class="opts">';
+        q.o.forEach(function (o, k) {
+          var sel = S.answers[i] === LETTERS[k];
+          html += '<button type="button" class="opt' + (sel ? " sel" : "") + '" data-q="' + i + '" data-o="' + LETTERS[k] + '"><span class="l">' + LETTERS[k] + "</span><span>" + o + "</span></button>";
+        });
+        html += "</div>";
+      } else {
+        var saved = S.answers[i] || [];
+        q.p.forEach(function (p, pi) {
+          var val = saved[pi] || "";
+          html += '<div class="part"><span>' + p.l + '</span><span class="boxes">';
+          for (var c = 0; c < p.k.length; c++) {
+            var ch = (val.charAt(c) || "").trim();
+            html += '<input class="box' + (ch ? " filled" : "") + '" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="' + (i + 1) + "-р даалгавар, " + p.k.charAt(c) + ' нүд" placeholder="' + p.k.charAt(c) + '" data-q="' + i + '" data-p="' + pi + '" data-c="' + c + '" value="' + esc(ch) + '"/>';
+          }
+          html += "</span><span>" + p.u + '</span><span class="part-pts">(' + (pi === 0 ? 1 : 2) + " оноо)</span></div>";
+        });
+      }
+      html += "</article>";
+    });
+    html += '<div class="submit-zone"><button type="button" class="btn btn-primary" id="q-submit" style="padding:13px 28px">Шалгалт дуусгаж илгээх</button></div>';
+    $("h-pills").innerHTML = pills;
+    $("qs").innerHTML = html;
+    updateProgress();
+  }
+
+  function isAnswered(i) {
+    var q = questions()[i], a = S.answers[i];
+    if (!q.p) return !!a;
+    if (!a) return false;
+    return q.p.every(function (p, pi) { var v = a[pi] || ""; return v.replace(/\s/g, "").length === p.k.length; });
+  }
+  function answeredCount() { var n = 0; questions().forEach(function (_, i) { if (isAnswered(i)) n++; }); return n; }
+
+  function updateProgress() {
+    var total = questions().length, done = answeredCount();
+    $("h-count").textContent = done + "/" + total;
+    $("h-bar").style.width = Math.round(done / total * 100) + "%";
+    Array.prototype.forEach.call(document.querySelectorAll(".pill"), function (p) { p.classList.toggle("done", isAnswered(Number(p.dataset.go))); });
+    var lv = $("h-leaves");
+    lv.textContent = "Таб: " + S.leaves + "/" + MAX_LEAVES;
+    lv.classList.toggle("on", S.leaves > 0);
+  }
+
+  function tick() {
+    if (!S || S.done) return;
+    var rem = S.startedAt + DURATION_MS - Date.now();
+    var el = $("h-timer");
+    el.textContent = fmt(rem);
+    el.classList.toggle("warn", rem <= 5 * 60000 && rem > 60000);
+    el.classList.toggle("crit", rem <= 60000);
+    if (rem <= 0) submit("timeout");
+  }
+
+  // ---------------------------------------------------------------- оролт
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var opt = t.closest && t.closest(".opt");
+    if (opt && S && !S.done) {
+      var qi = Number(opt.dataset.q), letter = opt.dataset.o;
+      S.answers[qi] = letter;
+      Array.prototype.forEach.call(document.querySelectorAll('.opt[data-q="' + qi + '"]'), function (b) { b.classList.toggle("sel", b === opt); });
+      save(); updateProgress(); heartbeat(false);
+      return;
+    }
+    var pill = t.closest && t.closest(".pill");
+    if (pill) { var q = $("q" + pill.dataset.go); if (q) q.scrollIntoView({ block: "start" }); return; }
+    if (t.id === "h-submit" || t.id === "q-submit") { askSubmit(); return; }
+  });
+
+  function setBox(inp, ch) {
+    var qi = Number(inp.dataset.q), pi = Number(inp.dataset.p), ci = Number(inp.dataset.c);
+    var q = questions()[qi], len = q.p[pi].k.length;
+    var arr = S.answers[qi] || q.p.map(function (p) { return new Array(p.k.length + 1).join(" "); });
+    var cur = (arr[pi] || new Array(len + 1).join(" ")).split("");
+    while (cur.length < len) cur.push(" ");
+    cur[ci] = ch || " ";
+    arr[pi] = cur.join("");
+    S.answers[qi] = arr;
+    inp.value = ch || "";
+    inp.classList.toggle("filled", !!ch);
+    save(); updateProgress(); heartbeat(false);
+  }
+  function boxSibling(inp, dir) {
+    var all = Array.prototype.slice.call(document.querySelectorAll('.box[data-q="' + inp.dataset.q + '"]'));
+    var idx = all.indexOf(inp) + dir;
+    return all[idx] || null;
+  }
+  document.addEventListener("input", function (e) {
+    var inp = e.target;
+    if (!inp.classList || !inp.classList.contains("box") || !S || S.done) return;
+    var d = (inp.value.match(/\d/g) || []).pop() || "";
+    setBox(inp, d);
+    if (d) { var n = boxSibling(inp, 1); if (n) n.focus(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    var inp = e.target;
+    if (inp.classList && inp.classList.contains("box")) {
+      if (e.key === "Backspace" && !inp.value) { var p = boxSibling(inp, -1); if (p) { e.preventDefault(); p.focus(); setBox(p, ""); } }
+      else if (e.key === "ArrowLeft") { var l = boxSibling(inp, -1); if (l) { e.preventDefault(); l.focus(); } }
+      else if (e.key === "ArrowRight") { var r = boxSibling(inp, 1); if (r) { e.preventDefault(); r.focus(); } }
+      else if (e.key.length === 1 && !/\d/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+    }
+    if (S && !S.done && (e.ctrlKey || e.metaKey) && /^[cpsua]$/i.test(e.key) && !(inp.classList && inp.classList.contains("box") && /^[a]$/i.test(e.key))) e.preventDefault();
+  });
+  ["copy", "cut", "paste", "contextmenu", "dragstart"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { if (S && !S.done) e.preventDefault(); });
+  });
+  document.addEventListener("focusin", function (e) {
+    if (e.target.classList && e.target.classList.contains("box")) { try { e.target.select(); } catch (_) {} }
+  });
+
+  // ---------------------------------------------------------------- таб шилжилт
+  function onLeave() {
+    if (!S || S.done || away) return;
+    away = true;
+    S.leaves += 1;
+    save();
+    if (S.leaves >= MAX_LEAVES) { submit("tabs"); return; }
+    heartbeat(true);
+  }
+  function onReturn() {
+    if (!away) return;
+    away = false;
+    if (!S || S.done) return;
+    updateProgress();
+    var left = MAX_LEAVES - S.leaves;
+    modal(
+      '<h3>⚠️ Таб шилжсэн байна (' + S.leaves + "/" + MAX_LEAVES + ")</h3>" +
+      "<p>Шалгалтын үеэр өөр таб, цонх руу шилжихийг хориглоно. Энэ нь багшид бүртгэгдлээ. " +
+      (left === 1 ? "<b>Дахин нэг удаа шилжвэл шалгалт автоматаар дуусна.</b>" : "Дахин " + left + " удаа шилжвэл шалгалт автоматаар дуусна.") +
+      '</p><div class="acts"><button type="button" class="btn btn-primary" data-close>Ойлголоо, үргэлжлүүлэх</button></div>',
+      "danger"
+    );
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) onLeave(); else onReturn(); });
+  window.addEventListener("blur", onLeave);
+  window.addEventListener("focus", onReturn);
+  window.addEventListener("beforeunload", function (e) { if (S && !S.done) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("popstate", function () { if (S && !S.done) { try { history.pushState({ exam: 1 }, "", location.href); } catch (_) {} } });
+
+  // ---------------------------------------------------------------- цонх
+  function modal(html, cls) {
+    $("modal").className = "card modal" + (cls ? " " + cls : "");
+    $("modal").innerHTML = html;
+    $("overlay").classList.remove("hidden");
+  }
+  function closeModal() { $("overlay").classList.add("hidden"); }
+  $("overlay").addEventListener("click", function (e) {
+    if (e.target.hasAttribute("data-close")) closeModal();
+    if (e.target.hasAttribute("data-confirm")) { closeModal(); submit("manual"); }
+  });
+
+  function askSubmit() {
+    if (!S || S.done) return;
+    var miss = questions().length - answeredCount();
+    modal(
+      "<h3>Шалгалтаа илгээх үү?</h3><p>" +
+      (miss > 0 ? "<b>" + miss + "</b> даалгавар бүрэн бөглөөгүй байна. Бөглөөгүй хэсэг 0 оноо авна." : "Бүх даалгаврыг бөглөсөн байна.") +
+      " Илгээсний дараа засах боломжгүй.</p>" +
+      '<div class="acts"><button type="button" class="btn" data-close>Буцах</button><button type="button" class="btn btn-primary" data-confirm>Илгээх</button></div>'
+    );
+  }
+
+  // ---------------------------------------------------------------- оноо
+  function gradeAttempt() {
+    var key = decodeKey(S.variant), qs = questions(), mi = 0, fi = 0;
+    var items = [], mc = 0, fill = 0;
+    qs.forEach(function (q, i) {
+      if (!q.p) {
+        var g = S.answers[i] || "", c = key.mc[mi++], p = g && g === c ? 1 : 0;
+        mc += p;
+        items.push({ n: i + 1, t: "mc", g: g, c: c, p: p, m: 1 });
+      } else {
+        var corr = key.fill[fi++], arr = S.answers[i] || [], parts = [], sum = 0;
+        q.p.forEach(function (pp, pi) {
+          var gv = (arr[pi] || "").replace(/\s/g, "?"), full = gv.indexOf("?") === -1 && gv.length === pp.k.length;
+          var m = pi === 0 ? 1 : 2, got = full && gv === corr[pi] ? m : 0;
+          sum += got;
+          parts.push({ g: (arr[pi] || "").trim() ? gv : "", c: corr[pi], p: got, m: m });
+        });
+        fill += sum;
+        items.push({ n: i + 1, t: "fill", g: parts.map(function (x) { return x.g || "—"; }).join(" | "), c: corr.join(" | "), p: sum, m: 3, parts: parts });
+      }
+    });
+    return { items: items, mc: mc, fill: fill, score: mc + fill };
+  }
+
+  function baseRecord() {
+    return {
+      id: S.id, kind: "jishig", grade: EXAM.grade, subject: EXAM.subject, examTitle: examTitle(S.variant), variant: S.variant,
+      studentName: S.name, studentClass: S.cls, studentCode: S.code || "",
+      startedAt: S.startedAt, lastActiveAt: Date.now(), total: 30, totalItems: questions().length,
+      answeredCount: answeredCount(), tabSwitches: S.leaves
+    };
+  }
+
+  // ---------------------------------------------------------------- Firebase (хөнгөн, асинхрон)
+  var fb = null, fbReady = null;
+  function loadFb() {
+    if (fbReady) return fbReady;
+    fbReady = (async function () {
+      try {
+        if (typeof window.__jishigImport !== "function") {
+          await new Promise(function (r) { document.addEventListener("DOMContentLoaded", r, { once: true }); setTimeout(r, 4000); });
+        }
+        if (typeof window.__jishigImport !== "function") throw new Error("no module support");
+        var a = await window.__jishigImport("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+        var f = await window.__jishigImport("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        var app = a.initializeApp(FB_CONFIG);
+        fb = { db: f.getFirestore(app), doc: f.doc, setDoc: f.setDoc };
+      } catch (err) { fb = null; }
+      return fb;
+    })();
+    return fbReady;
+  }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, ms); })]); }
+  async function remoteSave(rec) {
+    await loadFb();
+    if (!fb) return false;
+    var write = function (col, data) { return withTimeout(fb.setDoc(fb.doc(fb.db, col, rec.id), data, { merge: true }), 9000); };
+    var mode = "";
+    try { mode = sessionStorage.getItem("jishig_col") || ""; } catch (_) {}
+    if (mode !== "eec") {
+      try { await write("jishig_results", rec); return true; }
+      catch (err) {
+        var msg = String((err && (err.code || err.message)) || "");
+        if (msg.indexOf("permission") === -1) return false;
+        try { sessionStorage.setItem("jishig_col", "eec"); } catch (_) {}
+      }
+    }
+    try { await write("eec_results", rec); return true; } catch (_) { return false; }
+  }
+  function saveLocalResult(rec) {
+    var list = lsGet(LS_RESULTS, []);
+    if (!Array.isArray(list)) list = [];
+    var i = list.findIndex(function (x) { return x && x.id === rec.id; });
+    if (i >= 0) list[i] = rec; else list.push(rec);
+    if (list.length > 300) list = list.slice(-300);
+    lsSet(LS_RESULTS, list);
+  }
+  function heartbeat(force) {
+    if (!S || S.done) return;
+    var now = Date.now();
+    if (!force && now - lastBeat < 15000) return;
+    lastBeat = now;
+    var rec = baseRecord(); rec.status = "in_progress";
+    saveLocalResult(rec);
+    remoteSave(rec);
+  }
+  async function flushPending() {
+    var pend = lsGet(LS_PENDING, {});
+    var ids = Object.keys(pend || {});
+    for (var i = 0; i < ids.length; i++) {
+      if (await remoteSave(pend[ids[i]])) { delete pend[ids[i]]; lsSet(LS_PENDING, pend); }
+    }
+  }
+  window.addEventListener("online", flushPending);
+
+  // ---------------------------------------------------------------- илгээх
+  function submit(reason) {
+    if (!S || S.done) return;
+    S.done = true;
+    clearInterval(tickTimer); clearInterval(beatTimer);
+    closeModal();
+    var res = gradeAttempt();
+    var now = Date.now();
+    var rec = baseRecord();
+    rec.status = "completed";
+    rec.submittedAt = now;
+    rec.lastActiveAt = now;
+    rec.elapsedSeconds = Math.min(MINUTES * 60, Math.round((now - S.startedAt) / 1000));
+    rec.score = res.score; rec.mcScore = res.mc; rec.mcTotal = 18; rec.fillScore = res.fill; rec.fillTotal = 12;
+    rec.autoSubmitted = reason !== "manual"; rec.submitReason = reason;
+    rec.items = res.items;
+    saveLocalResult(rec);
+    lsDel(LS_ACTIVE);
+    lsSet(LS_LAST, rec);
+    var pend = lsGet(LS_PENDING, {}); pend[rec.id] = rec; lsSet(LS_PENDING, pend);
+    showResult(rec);
+    remoteSave(rec).then(function (ok) {
+      if (ok) { var p = lsGet(LS_PENDING, {}); delete p[rec.id]; lsSet(LS_PENDING, p); }
+      var el = $("r-sync");
+      if (!el) return;
+      el.className = "sync " + (ok ? "ok" : "bad");
+      el.textContent = ok ? "✓ Дүн багшид амжилттай илгээгдлээ." : "Интернэт холболт тасарсан тул дүн энэ төхөөрөмжид хадгалагдлаа. Холболт сэргэхэд автоматаар илгээнэ — хуудсыг хаахгүй байна уу.";
+    });
+  }
+
+  function letterGrade(pct) {
+    if (pct >= 90) return ["A · Онц", "#ecfdf5", "#047857"];
+    if (pct >= 80) return ["B · Сайн", "#e0f2fe", "#0369a1"];
+    if (pct >= 70) return ["C · Дунд", "#eef2ff", "#4338ca"];
+    if (pct >= 60) return ["D · Хангалттай", "#fffbeb", "#b45309"];
+    return ["F · Хангалтгүй", "#fef2f2", "#b91c1c"];
+  }
+
+  function showResult(rec) {
+    document.body.classList.remove("locked");
+    $("exam").classList.add("hidden");
+    $("start").classList.add("hidden");
+    $("result").classList.remove("hidden");
+    var pct = Math.round(rec.score / 30 * 100), lg = letterGrade(pct);
+    var reasonTxt = rec.submitReason === "timeout" ? "Цаг дууссан тул хариулт автоматаар илгээгдлээ."
+      : rec.submitReason === "tabs" ? "Таб " + MAX_LEAVES + " удаа шилжсэн тул шалгалт автоматаар дууслаа." : "";
+    var cells = rec.items.map(function (it) {
+      var cls = it.p === it.m ? "ok" : it.p > 0 ? "half" : (it.t === "mc" ? (it.g ? "bad" : "empty") : (it.g.replace(/[—|\s]/g, "") ? "bad" : "empty"));
+      var mark = cls === "ok" ? "✓" : cls === "half" ? "½" : cls === "empty" ? "—" : "✗";
+      return '<div class="cell ' + cls + '">' + it.n + "<small>" + mark + " " + it.p + "/" + it.m + "</small></div>";
+    }).join("");
+    $("r-card").innerHTML =
+      '<div class="eyebrow">' + esc(EXAM.title + " · " + EXAM.subject) + " · Хувилбар " + rec.variant + "</div>" +
+      '<h1 style="margin-top:4px">' + esc(rec.studentName) + ' <span class="muted" style="font-size:16px;font-weight:500">· ' + esc(rec.studentClass) + "</span></h1>" +
+      (reasonTxt ? '<div class="notice bad" style="margin-top:12px">' + reasonTxt + "</div>" : "") +
+      '<div class="score"><b>' + rec.score + "</b><span>/ 30 оноо</span></div>" +
+      '<span class="grade" style="background:' + lg[1] + ";color:" + lg[2] + '">' + pct + "% · " + lg[0] + "</span>" +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + rec.mcScore + "/18</b><span>Сонгох</span></div>" +
+        '<div class="stat"><b>' + rec.fillScore + "/12</b><span>Нөхөх</span></div>" +
+        '<div class="stat"><b>' + fmtDur(rec.elapsedSeconds) + "</b><span>Ажилласан</span></div>" +
+        '<div class="stat"><b>' + rec.tabSwitches + "</b><span>Таб шилжсэн</span></div>" +
+      "</div>" +
+      '<div style="font-size:13px;font-weight:600;margin-bottom:2px">Даалгавар тус бүрийн оноо</div>' +
+      '<div class="grid-res">' + cells + "</div>" +
+      '<div id="r-sync" class="sync">Дүнг багшид илгээж байна…</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn" href="index.html">← Нүүр хуудас руу буцах</a>' +
+      '<button type="button" class="btn" id="r-new">Шинэ сурагч эхлэх</button></div>';
+    $("r-new").onclick = function () { lsDel(LS_LAST); location.reload(); };
+    window.scrollTo(0, 0);
+  }
+
+  // ---------------------------------------------------------------- ачаалах
+  function boot() {
+    initStart();
+    loadFb().then(flushPending);
+    var act = lsGet(LS_ACTIVE, null);
+    if (act && act.id && act.variant && EXAM.variants[String(act.variant)] && !act.done) {
+      S = act;
+      if (Date.now() - S.startedAt >= DURATION_MS) {
+        submit("timeout");
+        return;
+      }
+      // Хуудсыг дахин ачаалсан: таб шилжсэнд тооцно
+      S.leaves = (Number(S.leaves) || 0) + 1;
+      save();
+      if (S.leaves >= MAX_LEAVES) { submit("tabs"); return; }
+      enterExam();
+      heartbeat(true);
+      modal(
+        "<h3>⚠️ Хуудас дахин ачааллаа (" + S.leaves + "/" + MAX_LEAVES + ")</h3>" +
+        "<p>Таны хариултууд хадгалагдсан, цаг үргэлжилж байна. Хуудсыг дахин ачаалах нь таб шилжсэнд тооцогдоно.</p>" +
+        '<div class="acts"><button type="button" class="btn btn-primary" data-close>Үргэлжлүүлэх</button></div>',
+        "danger"
+      );
+      return;
+    }
+    var last = lsGet(LS_LAST, null);
+    if (last && last.submittedAt && Date.now() - last.submittedAt < 15 * 60000) {
+      showResult(last);
+      var el = $("r-sync"), pend = lsGet(LS_PENDING, {});
+      el.className = "sync " + (pend[last.id] ? "bad" : "ok");
+      el.textContent = pend[last.id] ? "Дүн хараахан илгээгдээгүй — холболт сэргэхэд автоматаар илгээнэ." : "✓ Дүн багшид илгээгдсэн.";
+    }
+  }
+  try { boot(); }
+  catch (err) {
+    var box = document.getElementById("s-err");
+    if (box) { box.textContent = "Хуудсыг ачаалахад алдаа гарлаа: " + (err && err.message) + ". Chrome эсвэл Edge-ээр дахин нээнэ үү."; box.classList.remove("hidden"); }
+  }
+})();
+</script>
+</body>
+</html>
